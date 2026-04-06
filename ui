@@ -1,0 +1,2209 @@
+--[[
+    ╔══════════════════════════════════════════════════════════════════════════╗
+    ║                                                                          ║
+    ║   ✨ AURORA UI LIBRARY ✨                                                ║
+    ║   A Modern, Extensible Roblox UI Framework                               ║
+    ║   Version: 2.0.0                                                         ║
+    ║   Author: Aurora Team                                                      ║
+    ║                                                                          ║
+    ║   Features:                                                              ║
+    ║   • Beautiful, animated UI components                                    ║
+    ║   • Powerful addon/extension system                                      ║
+    ║   • Deep configuration & theming                                         ║
+    ║   • Fluent API design                                                    ║
+    ║   • Built-in utility modules                                             ║
+    ║                                                                          ║
+    ╚══════════════════════════════════════════════════════════════════════════╝
+]]
+
+local Aurora = {}
+Aurora.__index = Aurora
+
+-- Services
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local HttpService = game:GetService("HttpService")
+local TextService = game:GetService("TextService")
+
+-- Constants
+local LOCAL_PLAYER = Players.LocalPlayer
+local PLAYER_GUI = LOCAL_PLAYER:WaitForChild("PlayerGui")
+
+-- ═════════════════════════════════════════════════════════════════════════════
+-- DEFAULT CONFIGURATION & THEMING
+-- ═════════════════════════════════════════════════════════════════════════════
+
+Aurora.DefaultConfig = {
+    -- Core Settings
+    Name = "AuroraUI",
+    Parent = PLAYER_GUI,
+    IgnoreGuiInset = true,
+    ResetOnSpawn = false,
+    ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+    
+    -- Animation Settings
+    Animation = {
+        Enabled = true,
+        Duration = 0.3,
+        EasingStyle = Enum.EasingStyle.Quart,
+        EasingDirection = Enum.EasingDirection.Out,
+        SpringDamping = 0.8,
+        SpringFrequency = 4,
+    },
+    
+    -- Shadow Settings
+    Shadow = {
+        Enabled = true,
+        Color = Color3.fromRGB(0, 0, 0),
+        Transparency = 0.5,
+        Blur = 20,
+        Offset = Vector2.new(0, 4),
+    },
+    
+    -- Sound Settings
+    Sound = {
+        Enabled = true,
+        Volume = 0.5,
+        ClickSoundId = "rbxassetid://6895079853",
+        HoverSoundId = "rbxassetid://6895079853",
+    },
+    
+    -- Mobile/Responsive
+    Mobile = {
+        Enabled = true,
+        Scale = 0.8,
+        ButtonPadding = 10,
+    },
+    
+    -- Debug
+    Debug = false,
+}
+
+-- Color Palettes
+Aurora.Palettes = {
+    Midnight = {
+        Primary = Color3.fromRGB(99, 102, 241),      -- Indigo
+        Secondary = Color3.fromRGB(139, 92, 246),    -- Violet
+        Background = Color3.fromRGB(15, 23, 42),     -- Slate 900
+        Surface = Color3.fromRGB(30, 41, 59),        -- Slate 800
+        Text = Color3.fromRGB(248, 250, 252),        -- Slate 50
+        TextMuted = Color3.fromRGB(148, 163, 184),   -- Slate 400
+        Accent = Color3.fromRGB(236, 72, 153),       -- Pink
+        Success = Color3.fromRGB(34, 197, 94),       -- Green
+        Warning = Color3.fromRGB(251, 191, 36),      -- Amber
+        Error = Color3.fromRGB(239, 68, 68),         -- Red
+        Border = Color3.fromRGB(51, 65, 85),          -- Slate 700
+    },
+    
+    Ocean = {
+        Primary = Color3.fromRGB(14, 165, 233),      -- Sky
+        Secondary = Color3.fromRGB(59, 130, 246),    -- Blue
+        Background = Color3.fromRGB(3, 7, 18),       -- Dark blue
+        Surface = Color3.fromRGB(15, 23, 42),        -- Navy
+        Text = Color3.fromRGB(240, 249, 255),        -- Light sky
+        TextMuted = Color3.fromRGB(125, 211, 252),   -- Sky 300
+        Accent = Color3.fromRGB(45, 212, 191),       -- Teal
+        Success = Color3.fromRGB(52, 211, 153),
+        Warning = Color3.fromRGB(251, 146, 60),
+        Error = Color3.fromRGB(248, 113, 113),
+        Border = Color3.fromRGB(30, 41, 59),
+    },
+    
+    Crimson = {
+        Primary = Color3.fromRGB(220, 38, 38),       -- Red 600
+        Secondary = Color3.fromRGB(185, 28, 28),     -- Red 700
+        Background = Color3.fromRGB(9, 9, 11),       -- Zinc 950
+        Surface = Color3.fromRGB(24, 24, 27),        -- Zinc 900
+        Text = Color3.fromRGB(250, 250, 250),        -- Zinc 50
+        TextMuted = Color3.fromRGB(161, 161, 170),   -- Zinc 400
+        Accent = Color3.fromRGB(251, 146, 60),       -- Orange
+        Success = Color3.fromRGB(34, 197, 94),
+        Warning = Color3.fromRGB(250, 204, 21),
+        Error = Color3.fromRGB(239, 68, 68),
+        Border = Color3.fromRGB(63, 63, 70),
+    },
+    
+    Emerald = {
+        Primary = Color3.fromRGB(16, 185, 129),      -- Emerald 500
+        Secondary = Color3.fromRGB(5, 150, 105),     -- Emerald 600
+        Background = Color3.fromRGB(2, 6, 23),       -- Slate 950
+        Surface = Color3.fromRGB(6, 78, 59),         -- Emerald 950
+        Text = Color3.fromRGB(236, 253, 245),        -- Emerald 50
+        TextMuted = Color3.fromRGB(110, 231, 183),   -- Emerald 300
+        Accent = Color3.fromRGB(245, 158, 11),       -- Amber
+        Success = Color3.fromRGB(34, 197, 94),
+        Warning = Color3.fromRGB(251, 191, 36),
+        Error = Color3.fromRGB(239, 68, 68),
+        Border = Color3.fromRGB(6, 95, 70),
+    },
+    
+    Lavender = {
+        Primary = Color3.fromRGB(168, 85, 247),      -- Purple 500
+        Secondary = Color3.fromRGB(147, 51, 234),    -- Purple 600
+        Background = Color3.fromRGB(17, 24, 39),     -- Gray 900
+        Surface = Color3.fromRGB(31, 41, 55),        -- Gray 800
+        Text = Color3.fromRGB(249, 250, 251),        -- Gray 50
+        TextMuted = Color3.fromRGB(209, 213, 219),   -- Gray 300
+        Accent = Color3.fromRGB(236, 72, 153),       -- Pink
+        Success = Color3.fromRGB(34, 197, 94),
+        Warning = Color3.fromRGB(251, 191, 36),
+        Error = Color3.fromRGB(239, 68, 68),
+        Border = Color3.fromRGB(75, 85, 99),
+    }
+}
+
+-- ═════════════════════════════════════════════════════════════════════════════
+-- UTILITY MODULES (Built-in)
+-- ═════════════════════════════════════════════════════════════════════════════
+
+Aurora.Utils = {}
+
+-- Tween Utility
+function Aurora.Utils.Tween(object, properties, duration, easingStyle, easingDirection, callback)
+    local info = TweenInfo.new(
+        duration or 0.3,
+        easingStyle or Enum.EasingStyle.Quart,
+        easingDirection or Enum.EasingDirection.Out
+    )
+    local tween = TweenService:Create(object, info, properties)
+    if callback then
+        tween.Completed:Connect(callback)
+    end
+    tween:Play()
+    return tween
+end
+
+-- Spring Physics Simulation
+function Aurora.Utils.Spring(target, current, velocity, damping, frequency, dt)
+    local k = (2 * math.pi * frequency) ^ 2
+    local d = 4 * math.pi * frequency * damping
+    
+    local displacement = target - current
+    local springForce = displacement * k
+    local dampingForce = velocity * d
+    
+    local acceleration = springForce - dampingForce
+    local newVelocity = velocity + acceleration * dt
+    local newPosition = current + newVelocity * dt
+    
+    return newPosition, newVelocity
+end
+
+-- Color Manipulation
+function Aurora.Utils.Color.Lerp(color1, color2, alpha)
+    return Color3.new(
+        color1.R + (color2.R - color1.R) * alpha,
+        color1.G + (color2.G - color1.G) * alpha,
+        color1.B + (color2.B - color1.B) * alpha
+    )
+end
+
+function Aurora.Utils.Color.Lighten(color, amount)
+    return Color3.new(
+        math.min(1, color.R + amount),
+        math.min(1, color.G + amount),
+        math.min(1, color.B + amount)
+    )
+end
+
+function Aurora.Utils.Color.Darken(color, amount)
+    return Color3.new(
+        math.max(0, color.R - amount),
+        math.max(0, color.G - amount),
+        math.max(0, color.B - amount)
+    )
+end
+
+-- Text Measurement
+function Aurora.Utils.GetTextSize(text, fontSize, font, maxWidth)
+    return TextService:GetTextSize(
+        text,
+        fontSize,
+        font or Enum.Font.Gotham,
+        Vector2.new(maxWidth or 1000, 1000)
+    )
+end
+
+-- Mobile Detection
+function Aurora.Utils.IsMobile()
+    return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+end
+
+-- Unique ID Generator
+function Aurora.Utils.GenerateId()
+    return HttpService:GenerateGUID(false)
+end
+
+-- Deep Table Copy
+function Aurora.Utils.DeepCopy(original)
+    local copy = {}
+    for k, v in pairs(original) do
+        if type(v) == "table" then
+            copy[k] = Aurora.Utils.DeepCopy(v)
+        else
+            copy[k] = v
+        end
+    end
+    return copy
+end
+
+-- Table Merge
+function Aurora.Utils.Merge(base, override)
+    local result = Aurora.Utils.DeepCopy(base)
+    if override then
+        for k, v in pairs(override) do
+            if type(v) == "table" and type(result[k]) == "table" then
+                result[k] = Aurora.Utils.Merge(result[k], v)
+            else
+                result[k] = v
+            end
+        end
+    end
+    return result
+end
+
+-- ═════════════════════════════════════════════════════════════════════════════
+-- EVENT SYSTEM (Signal/Connection Management)
+-- ═════════════════════════════════════════════════════════════════════════════
+
+Aurora.Signal = {}
+Aurora.Signal.__index = Aurora.Signal
+
+function Aurora.Signal.new()
+    local self = setmetatable({}, Aurora.Signal)
+    self._connections = {}
+    self._onceConnections = {}
+    return self
+end
+
+function Aurora.Signal:Connect(callback)
+    table.insert(self._connections, callback)
+    return {
+        Disconnect = function()
+            for i, conn in ipairs(self._connections) do
+                if conn == callback then
+                    table.remove(self._connections, i)
+                    break
+                end
+            end
+        end
+    }
+end
+
+function Aurora.Signal:Once(callback)
+    local wrapped = function(...)
+        callback(...)
+        for i, conn in ipairs(self._onceConnections) do
+            if conn == wrapped then
+                table.remove(self._onceConnections, i)
+                break
+            end
+        end
+    end
+    table.insert(self._onceConnections, wrapped)
+    return self:Connect(wrapped)
+end
+
+function Aurora.Signal:Fire(...)
+    for _, callback in ipairs(self._connections) do
+        task.spawn(callback, ...)
+    end
+    for _, callback in ipairs(self._onceConnections) do
+        task.spawn(callback, ...)
+    end
+    self._onceConnections = {}
+end
+
+function Aurora.Signal:DisconnectAll()
+    self._connections = {}
+    self._onceConnections = {}
+end
+
+-- ═════════════════════════════════════════════════════════════════════════════
+-- ADDON SYSTEM
+-- ═════════════════════════════════════════════════════════════════════════════
+
+Aurora.Addons = {}
+Aurora.AddonRegistry = {}
+
+-- Register a new addon
+function Aurora:RegisterAddon(name, addonData)
+    if self.AddonRegistry[name] then
+        warn("[Aurora] Addon '" .. name .. "' is already registered. Overwriting.")
+    end
+    
+    addonData.Name = name
+    addonData.Version = addonData.Version or "1.0.0"
+    addonData.Dependencies = addonData.Dependencies or {}
+    addonData.Enabled = false
+    
+    self.AddonRegistry[name] = addonData
+    return self
+end
+
+-- Enable an addon
+function Aurora:EnableAddon(name)
+    local addon = self.AddonRegistry[name]
+    if not addon then
+        error("[Aurora] Addon '" .. name .. "' not found")
+    end
+    
+    if addon.Enabled then return self end
+    
+    -- Check dependencies
+    for _, dep in ipairs(addon.Dependencies) do
+        if not self.AddonRegistry[dep] or not self.AddonRegistry[dep].Enabled then
+            self:EnableAddon(dep)
+        end
+    end
+    
+    -- Initialize
+    if addon.Init then
+        addon.Init(self)
+    end
+    
+    addon.Enabled = true
+    self:_fireHook("AddonEnabled", name)
+    
+    return self
+end
+
+-- Disable an addon
+function Aurora:DisableAddon(name)
+    local addon = self.AddonRegistry[name]
+    if addon and addon.Enabled then
+        if addon.Cleanup then
+            addon.Cleanup(self)
+        end
+        addon.Enabled = false
+        self:_fireHook("AddonDisabled", name)
+    end
+    return self
+end
+
+-- Get addon
+function Aurora:GetAddon(name)
+    return self.AddonRegistry[name]
+end
+
+-- ═════════════════════════════════════════════════════════════════════════════
+-- HOOK SYSTEM (For Extensions)
+-- ═════════════════════════════════════════════════════════════════════════════
+
+Aurora.Hooks = {}
+
+function Aurora:RegisterHook(hookName)
+    if not self.Hooks[hookName] then
+        self.Hooks[hookName] = Aurora.Signal.new()
+    end
+    return self
+end
+
+function Aurora:AddHook(hookName, callback)
+    if not self.Hooks[hookName] then
+        self:RegisterHook(hookName)
+    end
+    return self.Hooks[hookName]:Connect(callback)
+end
+
+function Aurora:_fireHook(hookName, ...)
+    if self.Hooks[hookName] then
+        self.Hooks[hookName]:Fire(...)
+    end
+end
+
+-- ═════════════════════════════════════════════════════════════════════════════
+-- CORE UI CONSTRUCTOR
+-- ═════════════════════════════════════════════════════════════════════════════
+
+function Aurora.new(config)
+    local self = setmetatable({}, Aurora)
+    
+    -- Merge configuration
+    self.Config = Aurora.Utils.Merge(Aurora.DefaultConfig, config or {})
+    self.Palette = Aurora.Palettes.Midnight -- Default theme
+    self.Components = {}
+    self.Sounds = {}
+    self.Connections = {}
+    
+    -- Create main ScreenGui
+    self.ScreenGui = Instance.new("ScreenGui")
+    self.ScreenGui.Name = self.Config.Name
+    self.ScreenGui.Parent = self.Config.Parent
+    self.ScreenGui.ResetOnSpawn = self.Config.ResetOnSpawn
+    self.ScreenGui.ZIndexBehavior = self.Config.ZIndexBehavior
+    self.ScreenGui.IgnoreGuiInset = self.Config.IgnoreGuiInset
+    
+    -- Main container
+    self.Container = Instance.new("Frame")
+    self.Container.Name = "MainContainer"
+    self.Container.Size = UDim2.fromScale(1, 1)
+    self.Container.BackgroundTransparency = 1
+    self.Container.Parent = self.ScreenGui
+    
+    -- Store reference
+    self.Instance = self.ScreenGui
+    
+    -- Initialize sounds if enabled
+    if self.Config.Sound.Enabled then
+        self:_initSounds()
+    end
+    
+    -- Register default hooks
+    self:RegisterHook("ComponentCreated")
+    self:RegisterHook("ComponentDestroyed")
+    self:RegisterHook("ThemeChanged")
+    self:RegisterHook("AddonEnabled")
+    self:RegisterHook("AddonDisabled")
+    
+    -- Load default addons
+    self:_loadDefaultAddons()
+    
+    return self
+end
+
+-- Sound Initialization
+function Aurora:_initSounds()
+    local soundService = Instance.new("Folder")
+    soundService.Name = "Sounds"
+    soundService.Parent = self.ScreenGui
+    
+    local click = Instance.new("Sound")
+    click.Name = "Click"
+    click.SoundId = self.Config.Sound.ClickSoundId
+    click.Volume = self.Config.Sound.Volume
+    click.Parent = soundService
+    self.Sounds.Click = click
+    
+    local hover = Instance.new("Sound")
+    hover.Name = "Hover"
+    hover.SoundId = self.Config.Sound.HoverSoundId
+    hover.Volume = self.Config.Sound.Volume * 0.5
+    hover.Parent = soundService
+    self.Sounds.Hover = hover
+end
+
+function Aurora:PlaySound(soundName)
+    if self.Config.Sound.Enabled and self.Sounds[soundName] then
+        self.Sounds[soundName]:Play()
+    end
+end
+
+-- ═════════════════════════════════════════════════════════════════════════════
+-- THEME MANAGEMENT
+-- ═════════════════════════════════════════════════════════════════════════════
+
+function Aurora:SetTheme(paletteName)
+    if Aurora.Palettes[paletteName] then
+        self.Palette = Aurora.Palettes[paletteName]
+        self:_fireHook("ThemeChanged", paletteName, self.Palette)
+        
+        -- Update all existing components
+        for _, component in ipairs(self.Components) do
+            if component.UpdateTheme then
+                component:UpdateTheme(self.Palette)
+            end
+        end
+    end
+    return self
+end
+
+function Aurora:CreatePalette(name, colors)
+    Aurora.Palettes[name] = colors
+    return self
+end
+
+-- ═════════════════════════════════════════════════════════════════════════════
+-- COMPONENT BASE CLASS
+-- ═════════════════════════════════════════════════════════════════════════════
+
+Aurora.Component = {}
+Aurora.Component.__index = Aurora.Component
+
+function Aurora.Component.new(library, type, config)
+    local self = setmetatable({}, Aurora.Component)
+    
+    self.Library = library
+    self.Type = type
+    self.Id = Aurora.Utils.GenerateId()
+    self.Config = Aurora.Utils.Merge({
+        Size = UDim2.new(0, 200, 0, 50),
+        Position = UDim2.new(0.5, 0, 0.5, 0),
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Parent = library.Container,
+        ZIndex = 1,
+        Visible = true,
+    }, config or {})
+    
+    self.Instance = nil
+    self.Children = {}
+    self.Animations = {}
+    self.Events = {
+        Clicked = Aurora.Signal.new(),
+        Hovered = Aurora.Signal.new(),
+        Unhovered = Aurora.Signal.new(),
+        Focused = Aurora.Signal.new(),
+        Unfocused = Aurora.Signal.new(),
+        ValueChanged = Aurora.Signal.new(),
+    }
+    
+    -- Animation state
+    self.AnimationState = {
+        Hover = false,
+        Pressed = false,
+        Focused = false,
+    }
+    
+    table.insert(library.Components, self)
+    library:_fireHook("ComponentCreated", self)
+    
+    return self
+end
+
+function Aurora.Component:Destroy()
+    -- Cleanup animations
+    for _, tween in pairs(self.Animations) do
+        if tween then tween:Cancel() end
+    end
+    
+    -- Cleanup events
+    for _, signal in pairs(self.Events) do
+        signal:DisconnectAll()
+    end
+    
+    -- Remove from library
+    for i, comp in ipairs(self.Library.Components) do
+        if comp == self then
+            table.remove(self.Library.Components, i)
+            break
+        end
+    end
+    
+    -- Destroy instance
+    if self.Instance then
+        self.Instance:Destroy()
+    end
+    
+    self.Library:_fireHook("ComponentDestroyed", self)
+end
+
+function Aurora.Component:SetPosition(position)
+    self.Config.Position = position
+    if self.Instance then
+        self.Instance.Position = position
+    end
+    return self
+end
+
+function Aurora.Component:SetSize(size)
+    self.Config.Size = size
+    if self.Instance then
+        self.Instance.Size = size
+    end
+    return self
+end
+
+function Aurora.Component:SetVisible(visible)
+    self.Config.Visible = visible
+    if self.Instance then
+        if self.Library.Config.Animation.Enabled then
+            if visible then
+                self.Instance.Visible = true
+                Aurora.Utils.Tween(self.Instance, {BackgroundTransparency = self.Instance:GetAttribute("OriginalTransparency") or 0}, 0.2)
+            else
+                Aurora.Utils.Tween(self.Instance, {BackgroundTransparency = 1}, 0.2, nil, nil, function()
+                    self.Instance.Visible = false
+                end)
+            end
+        else
+            self.Instance.Visible = visible
+        end
+    end
+    return self
+end
+
+function Aurora.Component:Animate(property, targetValue, duration, callback)
+    if not self.Library.Config.Animation.Enabled then
+        self.Instance[property] = targetValue
+        return nil
+    end
+    
+    local tween = Aurora.Utils.Tween(
+        self.Instance,
+        {[property] = targetValue},
+        duration or self.Library.Config.Animation.Duration,
+        self.Library.Config.Animation.EasingStyle,
+        self.Library.Config.Animation.EasingDirection,
+        callback
+    )
+    table.insert(self.Animations, tween)
+    return tween
+end
+
+-- ═════════════════════════════════════════════════════════════════════════════
+-- UI COMPONENTS
+-- ═════════════════════════════════════════════════════════════════════════════
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- BUTTON COMPONENT
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function Aurora:CreateButton(config)
+    config = config or {}
+    local btn = Aurora.Component.new(self, "Button", config)
+    
+    -- Default button config
+    btn.Config = Aurora.Utils.Merge({
+        Text = "Button",
+        Icon = nil,
+        Style = "Filled", -- Filled, Outlined, Ghost
+        Color = "Primary", -- Primary, Secondary, Success, Warning, Error
+        Size = UDim2.new(0, 140, 0, 40),
+        CornerRadius = 8,
+        Font = Enum.Font.GothamSemibold,
+        TextSize = 14,
+    }, btn.Config)
+    
+    -- Create main frame
+    local frame = Instance.new("TextButton")
+    frame.Name = "Button_" .. btn.Id
+    frame.Size = btn.Config.Size
+    frame.Position = btn.Config.Position
+    frame.AnchorPoint = btn.Config.AnchorPoint
+    frame.BackgroundColor3 = self.Palette[btn.Config.Color]
+    frame.BorderSizePixel = 0
+    frame.Text = ""
+    frame.AutoButtonColor = false
+    frame.ZIndex = btn.Config.ZIndex
+    frame.Parent = btn.Config.Parent
+    frame:SetAttribute("OriginalTransparency", 0)
+    
+    -- Corner radius
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, btn.Config.CornerRadius)
+    corner.Parent = frame
+    
+    -- Stroke for outlined style
+    if btn.Config.Style == "Outlined" then
+        frame.BackgroundColor3 = self.Palette.Surface
+        frame.BackgroundTransparency = 1
+        
+        local stroke = Instance.new("UIStroke")
+        stroke.Color = self.Palette[btn.Config.Color]
+        stroke.Thickness = 2
+        stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        stroke.Parent = frame
+        btn.Stroke = stroke
+    elseif btn.Config.Style == "Ghost" then
+        frame.BackgroundTransparency = 1
+    end
+    
+    -- Shadow
+    if self.Config.Shadow.Enabled and btn.Config.Style == "Filled" then
+        local shadow = Instance.new("ImageLabel")
+        shadow.Name = "Shadow"
+        shadow.AnchorPoint = Vector2.new(0.5, 0.5)
+        shadow.BackgroundTransparency = 1
+        shadow.Position = UDim2.fromScale(0.5, 0.5)
+        shadow.Size = UDim2.new(1, 20, 1, 20)
+        shadow.ZIndex = frame.ZIndex - 1
+        shadow.Image = "rbxassetid://131604521937804" -- Shadow image
+        shadow.ImageColor3 = self.Config.Shadow.Color
+        shadow.ImageTransparency = self.Config.Shadow.Transparency
+        shadow.ScaleType = Enum.ScaleType.Slice
+        shadow.SliceCenter = Rect.new(50, 50, 50, 50)
+        shadow.Parent = frame
+        btn.Shadow = shadow
+    end
+    
+    -- Text label
+    local text = Instance.new("TextLabel")
+    text.Name = "Text"
+    text.Size = UDim2.new(1, 0, 1, 0)
+    text.BackgroundTransparency = 1
+    text.Font = btn.Config.Font
+    text.TextSize = btn.Config.TextSize
+    text.TextColor3 = btn.Config.Style == "Filled" and self.Palette.Text or self.Palette[btn.Config.Color]
+    text.Text = btn.Config.Text
+    text.ZIndex = frame.ZIndex + 1
+    text.Parent = frame
+    
+    if btn.Config.Icon then
+        text.Position = UDim2.new(0, 30, 0, 0)
+        text.Size = UDim2.new(1, -30, 1, 0)
+        
+        local icon = Instance.new("ImageLabel")
+        icon.Name = "Icon"
+        icon.Size = UDim2.new(0, 20, 0, 20)
+        icon.Position = UDim2.new(0, 10, 0.5, -10)
+        icon.BackgroundTransparency = 1
+        icon.Image = btn.Config.Icon
+        icon.ImageColor3 = text.TextColor3
+        icon.ZIndex = frame.ZIndex + 1
+        icon.Parent = frame
+        btn.Icon = icon
+    end
+    
+    -- Ripple effect container
+    local rippleContainer = Instance.new("Frame")
+    rippleContainer.Name = "Ripples"
+    rippleContainer.Size = UDim2.fromScale(1, 1)
+    rippleContainer.BackgroundTransparency = 1
+    rippleContainer.ClipsDescendants = true
+    rippleContainer.ZIndex = frame.ZIndex
+    rippleContainer.Parent = frame
+    
+    -- Interactions
+    local originalColor = frame.BackgroundColor3
+    
+    frame.MouseEnter:Connect(function()
+        btn.AnimationState.Hover = true
+        btn.Events.Hovered:Fire()
+        self:PlaySound("Hover")
+        
+        if btn.Config.Style == "Filled" then
+            btn:Animate("BackgroundColor3", Aurora.Utils.Color.Lighten(originalColor, 0.1), 0.15)
+        elseif btn.Config.Style == "Outlined" and btn.Stroke then
+            Aurora.Utils.Tween(btn.Stroke, {Thickness = 3}, 0.15)
+        elseif btn.Config.Style == "Ghost" then
+            btn:Animate("BackgroundTransparency", 0.9, 0.15)
+            frame.BackgroundColor3 = self.Palette.Surface
+        end
+    end)
+    
+    frame.MouseLeave:Connect(function()
+        btn.AnimationState.Hover = false
+        btn.Events.Unhovered:Fire()
+        
+        if btn.Config.Style == "Filled" then
+            btn:Animate("BackgroundColor3", originalColor, 0.15)
+        elseif btn.Config.Style == "Outlined" and btn.Stroke then
+            Aurora.Utils.Tween(btn.Stroke, {Thickness = 2}, 0.15)
+        elseif btn.Config.Style == "Ghost" then
+            btn:Animate("BackgroundTransparency", 1, 0.15)
+        end
+    end)
+    
+    frame.MouseButton1Down:Connect(function()
+        btn.AnimationState.Pressed = true
+        -- Scale down effect
+        btn:Animate("Size", UDim2.new(btn.Config.Size.X.Scale, btn.Config.Size.X.Offset * 0.95, 
+                                        btn.Config.Size.Y.Scale, btn.Config.Size.Y.Offset * 0.95), 0.1)
+    end)
+    
+    frame.MouseButton1Up:Connect(function()
+        btn.AnimationState.Pressed = false
+        btn:Animate("Size", btn.Config.Size, 0.1)
+    end)
+    
+    frame.MouseButton1Click:Connect(function()
+        btn.Events.Clicked:Fire()
+        self:PlaySound("Click")
+        self:_createRipple(rippleContainer, frame.AbsoluteSize)
+    end)
+    
+    btn.Instance = frame
+    btn.TextLabel = text
+    
+    -- Update theme method
+    function btn:UpdateTheme(palette)
+        if self.Config.Style == "Filled" then
+            self.Instance.BackgroundColor3 = palette[self.Config.Color]
+        elseif self.Config.Style == "Outlined" and self.Stroke then
+            self.Stroke.Color = palette[self.Config.Color]
+        end
+        self.TextLabel.TextColor3 = self.Config.Style == "Filled" and palette.Text or palette[self.Config.Color]
+        if self.Icon then
+            self.Icon.ImageColor3 = self.TextLabel.TextColor3
+        end
+    end
+    
+    return btn
+end
+
+-- Ripple effect helper
+function Aurora:_createRipple(parent, maxSize)
+    if not self.Config.Animation.Enabled then return end
+    
+    local ripple = Instance.new("Frame")
+    ripple.Name = "Ripple"
+    ripple.AnchorPoint = Vector2.new(0.5, 0.5)
+    ripple.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    ripple.BackgroundTransparency = 0.7
+    ripple.BorderSizePixel = 0
+    ripple.Size = UDim2.fromOffset(0, 0)
+    ripple.Position = UDim2.fromScale(0.5, 0.5)
+    ripple.ZIndex = parent.ZIndex + 10
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(1, 0)
+    corner.Parent = ripple
+    
+    ripple.Parent = parent
+    
+    local size = math.max(maxSize.X, maxSize.Y) * 2
+    
+    Aurora.Utils.Tween(ripple, {Size = UDim2.fromOffset(size, size)}, 0.5, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+    Aurora.Utils.Tween(ripple, {BackgroundTransparency = 1}, 0.5, Enum.EasingStyle.Quart, Enum.EasingDirection.Out, function()
+        ripple:Destroy()
+    end)
+end
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- FRAME/CARD COMPONENT
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function Aurora:CreateCard(config)
+    config = config or {}
+    local card = Aurora.Component.new(self, "Card", config)
+    
+    card.Config = Aurora.Utils.Merge({
+        Size = UDim2.new(0, 300, 0, 200),
+        CornerRadius = 12,
+        Padding = 16,
+        HasHeader = false,
+        HeaderText = "",
+        HasShadow = true,
+    }, card.Config)
+    
+    -- Main frame
+    local frame = Instance.new("Frame")
+    frame.Name = "Card_" .. card.Id
+    frame.Size = card.Config.Size
+    frame.Position = card.Config.Position
+    frame.AnchorPoint = card.Config.AnchorPoint
+    frame.BackgroundColor3 = self.Palette.Surface
+    frame.BorderSizePixel = 0
+    frame.ZIndex = card.Config.ZIndex
+    frame.Parent = card.Config.Parent
+    frame.ClipsDescendants = true
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, card.Config.CornerRadius)
+    corner.Parent = frame
+    
+    -- Stroke
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = self.Palette.Border
+    stroke.Thickness = 1
+    stroke.Transparency = 0.5
+    stroke.Parent = frame
+    
+    -- Shadow
+    if card.Config.HasShadow and self.Config.Shadow.Enabled then
+        local shadow = Instance.new("ImageLabel")
+        shadow.Name = "Shadow"
+        shadow.AnchorPoint = Vector2.new(0.5, 0.5)
+        shadow.BackgroundTransparency = 1
+        shadow.Position = UDim2.fromScale(0.5, 0.52)
+        shadow.Size = UDim2.new(1, 30, 1, 30)
+        shadow.ZIndex = frame.ZIndex - 1
+        shadow.Image = "rbxassetid://131604521937804"
+        shadow.ImageColor3 = self.Config.Shadow.Color
+        shadow.ImageTransparency = self.Config.Shadow.Transparency
+        shadow.ScaleType = Enum.ScaleType.Slice
+        shadow.SliceCenter = Rect.new(50, 50, 50, 50)
+        shadow.Parent = frame
+    end
+    
+    -- Content container with padding
+    local content = Instance.new("Frame")
+    content.Name = "Content"
+    content.Size = UDim2.new(1, -card.Config.Padding * 2, 1, card.Config.HasHeader and -50 or -card.Config.Padding * 2)
+    content.Position = UDim2.new(0, card.Config.Padding, 0, card.Config.HasHeader and 50 or card.Config.Padding)
+    content.BackgroundTransparency = 1
+    content.Parent = frame
+    
+    local listLayout = Instance.new("UIListLayout")
+    listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    listLayout.Padding = UDim.new(0, 8)
+    listLayout.Parent = content
+    
+    -- Header
+    if card.Config.HasHeader then
+        local header = Instance.new("Frame")
+        header.Name = "Header"
+        header.Size = UDim2.new(1, 0, 0, 50)
+        header.BackgroundColor3 = Aurora.Utils.Color.Lighten(self.Palette.Surface, 0.02)
+        header.BorderSizePixel = 0
+        header.ZIndex = frame.ZIndex + 1
+        header.Parent = frame
+        
+        local headerCorner = Instance.new("UICorner")
+        headerCorner.CornerRadius = UDim.new(0, card.Config.CornerRadius)
+        headerCorner.Parent = header
+        
+        -- Fix corners
+        local bottomCover = Instance.new("Frame")
+        bottomCover.Name = "BottomCover"
+        bottomCover.Size = UDim2.new(1, 0, 0.5, 0)
+        bottomCover.Position = UDim2.new(0, 0, 0.5, 0)
+        bottomCover.BackgroundColor3 = header.BackgroundColor3
+        bottomCover.BorderSizePixel = 0
+        bottomCover.ZIndex = header.ZIndex
+        bottomCover.Parent = header
+        
+        local headerText = Instance.new("TextLabel")
+        headerText.Name = "Title"
+        headerText.Size = UDim2.new(1, -20, 1, 0)
+        headerText.Position = UDim2.new(0, 15, 0, 0)
+        headerText.BackgroundTransparency = 1
+        headerText.Font = Enum.Font.GothamBold
+        headerText.TextSize = 16
+        headerText.TextColor3 = self.Palette.Text
+        headerText.TextXAlignment = Enum.TextXAlignment.Left
+        headerText.Text = card.Config.HeaderText
+        headerText.ZIndex = header.ZIndex + 1
+        headerText.Parent = header
+        
+        card.Header = header
+        card.HeaderText = headerText
+    end
+    
+    card.Instance = frame
+    card.Content = content
+    
+    function card:UpdateTheme(palette)
+        self.Instance.BackgroundColor3 = palette.Surface
+        self.Instance.UIStroke.Color = palette.Border
+        if self.Header then
+            self.Header.BackgroundColor3 = Aurora.Utils.Color.Lighten(palette.Surface, 0.02)
+            self.HeaderText.TextColor3 = palette.Text
+        end
+    end
+    
+    return card
+end
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- TEXT INPUT COMPONENT
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function Aurora:CreateInput(config)
+    config = config or {}
+    local input = Aurora.Component.new(self, "Input", config)
+    
+    input.Config = Aurora.Utils.Merge({
+        Size = UDim2.new(0, 250, 0, 40),
+        Placeholder = "Enter text...",
+        Text = "",
+        CornerRadius = 8,
+        Password = false,
+        Numeric = false,
+        MaxLength = 100,
+        ClearOnFocus = false,
+    }, input.Config)
+    
+    -- Container
+    local frame = Instance.new("Frame")
+    frame.Name = "Input_" .. input.Id
+    frame.Size = input.Config.Size
+    frame.Position = input.Config.Position
+    frame.AnchorPoint = input.Config.AnchorPoint
+    frame.BackgroundColor3 = self.Palette.Surface
+    frame.BorderSizePixel = 0
+    frame.ZIndex = input.Config.ZIndex
+    frame.Parent = input.Config.Parent
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, input.Config.CornerRadius)
+    corner.Parent = frame
+    
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = self.Palette.Border
+    stroke.Thickness = 1
+    stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    stroke.Parent = frame
+    
+    -- TextBox
+    local textBox = Instance.new("TextBox")
+    textBox.Name = "TextBox"
+    textBox.Size = UDim2.new(1, -20, 1, 0)
+    textBox.Position = UDim2.new(0, 10, 0, 0)
+    textBox.BackgroundTransparency = 1
+    textBox.Font = Enum.Font.Gotham
+    textBox.TextSize = 14
+    textBox.TextColor3 = self.Palette.Text
+    textBox.PlaceholderColor3 = self.Palette.TextMuted
+    textBox.PlaceholderText = input.Config.Placeholder
+    textBox.Text = input.Config.Text
+    textBox.ClearTextOnFocus = input.Config.ClearOnFocus
+    textBox.ZIndex = frame.ZIndex + 1
+    textBox.Parent = frame
+    
+    if input.Config.Password then
+        textBox.Text = string.rep("•", #input.Config.Text)
+    end
+    
+    -- Icon (optional)
+    if input.Config.Icon then
+        textBox.Size = UDim2.new(1, -50, 1, 0)
+        textBox.Position = UDim2.new(0, 40, 0, 0)
+        
+        local icon = Instance.new("ImageLabel")
+        icon.Name = "Icon"
+        icon.Size = UDim2.new(0, 20, 0, 20)
+        icon.Position = UDim2.new(0, 12, 0.5, -10)
+        icon.BackgroundTransparency = 1
+        icon.Image = input.Config.Icon
+        icon.ImageColor3 = self.Palette.TextMuted
+        icon.ZIndex = frame.ZIndex + 1
+        icon.Parent = frame
+    end
+    
+    -- Focus effects
+    textBox.Focused:Connect(function()
+        input.Events.Focused:Fire()
+        Aurora.Utils.Tween(stroke, {Color = self.Palette.Primary, Thickness = 2}, 0.2)
+        frame.BackgroundColor3 = Aurora.Utils.Color.Lighten(self.Palette.Surface, 0.02)
+    end)
+    
+    textBox.FocusLost:Connect(function(enterPressed)
+        input.Events.Unfocused:Fire(textBox.Text, enterPressed)
+        Aurora.Utils.Tween(stroke, {Color = self.Palette.Border, Thickness = 1}, 0.2)
+        frame.BackgroundColor3 = self.Palette.Surface
+        
+        if input.Config.Numeric then
+            local num = tonumber(textBox.Text) or 0
+            textBox.Text = tostring(num)
+        end
+    end)
+    
+    textBox:GetPropertyChangedSignal("Text"):Connect(function()
+        if #textBox.Text > input.Config.MaxLength then
+            textBox.Text = textBox.Text:sub(1, input.Config.MaxLength)
+        end
+        if input.Config.Password then
+            -- Handle password masking
+        end
+        input.Events.ValueChanged:Fire(textBox.Text)
+    end)
+    
+    input.Instance = frame
+    input.TextBox = textBox
+    
+    function input:GetValue()
+        return self.TextBox.Text
+    end
+    
+    function input:SetValue(value)
+        self.TextBox.Text = value
+        return self
+    end
+    
+    function input:UpdateTheme(palette)
+        self.Instance.BackgroundColor3 = palette.Surface
+        self.Instance.UIStroke.Color = palette.Border
+        self.TextBox.TextColor3 = palette.Text
+        self.TextBox.PlaceholderColor3 = palette.TextMuted
+    end
+    
+    return input
+end
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- SLIDER COMPONENT
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function Aurora:CreateSlider(config)
+    config = config or {}
+    local slider = Aurora.Component.new(self, "Slider", config)
+    
+    slider.Config = Aurora.Utils.Merge({
+        Size = UDim2.new(0, 250, 0, 40),
+        Min = 0,
+        Max = 100,
+        Value = 50,
+        Step = 1,
+        ShowValue = true,
+        CornerRadius = 4,
+    }, slider.Config)
+    
+    local frame = Instance.new("Frame")
+    frame.Name = "Slider_" .. slider.Id
+    frame.Size = slider.Config.Size
+    frame.Position = slider.Config.Position
+    frame.AnchorPoint = slider.Config.AnchorPoint
+    frame.BackgroundTransparency = 1
+    frame.ZIndex = slider.Config.ZIndex
+    frame.Parent = slider.Config.Parent
+    
+    -- Track background
+    local trackBg = Instance.new("Frame")
+    trackBg.Name = "TrackBg"
+    trackBg.Size = UDim2.new(1, 0, 0, 6)
+    trackBg.Position = UDim2.new(0, 0, 0.5, -3)
+    trackBg.BackgroundColor3 = self.Palette.Border
+    trackBg.BorderSizePixel = 0
+    trackBg.ZIndex = frame.ZIndex
+    trackBg.Parent = frame
+    
+    local trackCorner = Instance.new("UICorner")
+    trackCorner.CornerRadius = UDim.new(0, slider.Config.CornerRadius)
+    trackCorner.Parent = trackBg
+    
+    -- Fill
+    local fill = Instance.new("Frame")
+    fill.Name = "Fill"
+    fill.Size = UDim2.new(0.5, 0, 1, 0)
+    fill.BackgroundColor3 = self.Palette.Primary
+    fill.BorderSizePixel = 0
+    fill.ZIndex = trackBg.ZIndex + 1
+    fill.Parent = trackBg
+    
+    local fillCorner = Instance.new("UICorner")
+    fillCorner.CornerRadius = UDim.new(0, slider.Config.CornerRadius)
+    fillCorner.Parent = fill
+    
+    -- Thumb
+    local thumb = Instance.new("TextButton")
+    thumb.Name = "Thumb"
+    thumb.Size = UDim2.new(0, 16, 0, 16)
+    thumb.Position = UDim2.new(0.5, -8, 0.5, -8)
+    thumb.BackgroundColor3 = self.Palette.Text
+    thumb.Text = ""
+    thumb.AutoButtonColor = false
+    thumb.ZIndex = fill.ZIndex + 1
+    thumb.Parent = trackBg
+    
+    local thumbCorner = Instance.new("UICorner")
+    thumbCorner.CornerRadius = UDim.new(1, 0)
+    thumbCorner.Parent = thumb
+    
+    -- Value label
+    if slider.Config.ShowValue then
+        local valueLabel = Instance.new("TextLabel")
+        valueLabel.Name = "Value"
+        valueLabel.Size = UDim2.new(0, 40, 0, 20)
+        valueLabel.Position = UDim2.new(1, -40, 0, -25)
+        valueLabel.BackgroundTransparency = 1
+        valueLabel.Font = Enum.Font.GothamSemibold
+        valueLabel.TextSize = 12
+        valueLabel.TextColor3 = self.Palette.Text
+        valueLabel.Text = tostring(slider.Config.Value)
+        valueLabel.ZIndex = frame.ZIndex + 2
+        valueLabel.Parent = frame
+        slider.ValueLabel = valueLabel
+    end
+    
+    -- Logic
+    local dragging = false
+    local currentValue = slider.Config.Value
+    
+    local function updateValue(input)
+        local pos = math.clamp((input.Position.X - trackBg.AbsolutePosition.X) / trackBg.AbsoluteSize.X, 0, 1)
+        local rawValue = slider.Config.Min + (pos * (slider.Config.Max - slider.Config.Min))
+        currentValue = math.floor(rawValue / slider.Config.Step + 0.5) * slider.Config.Step
+        currentValue = math.clamp(currentValue, slider.Config.Min, slider.Config.Max)
+        
+        local fillScale = (currentValue - slider.Config.Min) / (slider.Config.Max - slider.Config.Min)
+        fill.Size = UDim2.new(fillScale, 0, 1, 0)
+        thumb.Position = UDim2.new(fillScale, -8, 0.5, -8)
+        
+        if slider.ValueLabel then
+            slider.ValueLabel.Text = tostring(currentValue)
+        end
+        
+        slider.Events.ValueChanged:Fire(currentValue)
+    end
+    
+    thumb.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            thumb:TweenSize(UDim2.new(0, 20, 0, 20), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.1, true)
+        end
+    end)
+    
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            updateValue(input)
+        end
+    end)
+    
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+            thumb:TweenSize(UDim2.new(0, 16, 0, 16), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.1, true)
+        end
+    end)
+    
+    trackBg.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            updateValue(input)
+            dragging = true
+        end
+    end)
+    
+    -- Initialize
+    local initialScale = (slider.Config.Value - slider.Config.Min) / (slider.Config.Max - slider.Config.Min)
+    fill.Size = UDim2.new(initialScale, 0, 1, 0)
+    thumb.Position = UDim2.new(initialScale, -8, 0.5, -8)
+    
+    slider.Instance = frame
+    slider.Track = trackBg
+    slider.Fill = fill
+    slider.Thumb = thumb
+    
+    function slider:SetValue(value)
+        currentValue = math.clamp(value, self.Config.Min, self.Config.Max)
+        local fillScale = (currentValue - self.Config.Min) / (self.Config.Max - self.Config.Min)
+        self.Fill.Size = UDim2.new(fillScale, 0, 1, 0)
+        self.Thumb.Position = UDim2.new(fillScale, -8, 0.5, -8)
+        if self.ValueLabel then
+            self.ValueLabel.Text = tostring(currentValue)
+        end
+        return self
+    end
+    
+    function slider:GetValue()
+        return currentValue
+    end
+    
+    function slider:UpdateTheme(palette)
+        self.Track.BackgroundColor3 = palette.Border
+        self.Fill.BackgroundColor3 = palette.Primary
+        self.Thumb.BackgroundColor3 = palette.Text
+        if self.ValueLabel then
+            self.ValueLabel.TextColor3 = palette.Text
+        end
+    end
+    
+    return slider
+end
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- TOGGLE/SWITCH COMPONENT
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function Aurora:CreateToggle(config)
+    config = config or {}
+    local toggle = Aurora.Component.new(self, "Toggle", config)
+    
+    toggle.Config = Aurora.Utils.Merge({
+        Size = UDim2.new(0, 44, 0, 24),
+        Value = false,
+        Label = "",
+    }, toggle.Config)
+    
+    local frame = Instance.new("TextButton")
+    frame.Name = "Toggle_" .. toggle.Id
+    frame.Size = toggle.Config.Size
+    frame.Position = toggle.Config.Position
+    frame.AnchorPoint = toggle.Config.AnchorPoint
+    frame.BackgroundColor3 = toggle.Config.Value and self.Palette.Primary or self.Palette.Border
+    frame.Text = ""
+    frame.AutoButtonColor = false
+    frame.ZIndex = toggle.Config.ZIndex
+    frame.Parent = toggle.Config.Parent
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(1, 0)
+    corner.Parent = frame
+    
+    -- Circle/Knob
+    local knob = Instance.new("Frame")
+    knob.Name = "Knob"
+    knob.Size = UDim2.new(0, 18, 0, 18)
+    knob.Position = toggle.Config.Value and UDim2.new(1, -21, 0.5, -9) or UDim2.new(0, 3, 0.5, -9)
+    knob.BackgroundColor3 = self.Palette.Text
+    knob.BorderSizePixel = 0
+    knob.ZIndex = frame.ZIndex + 1
+    knob.Parent = frame
+    
+    local knobCorner = Instance.new("UICorner")
+    knobCorner.CornerRadius = UDim.new(1, 0)
+    knobCorner.Parent = knob
+    
+    -- Label
+    if toggle.Config.Label ~= "" then
+        local label = Instance.new("TextLabel")
+        label.Name = "Label"
+        label.Size = UDim2.new(0, 200, 0, 24)
+        label.Position = UDim2.new(1, 10, 0, 0)
+        label.BackgroundTransparency = 1
+        label.Font = Enum.Font.Gotham
+        label.TextSize = 14
+        label.TextColor3 = self.Palette.Text
+        label.TextXAlignment = Enum.TextXAlignment.Left
+        label.Text = toggle.Config.Label
+        label.ZIndex = frame.ZIndex
+        label.Parent = frame
+        toggle.Label = label
+    end
+    
+    local currentValue = toggle.Config.Value
+    
+    local function updateVisuals()
+        local targetColor = currentValue and self.Palette.Primary or self.Palette.Border
+        local targetPos = currentValue and UDim2.new(1, -21, 0.5, -9) or UDim2.new(0, 3, 0.5, -9)
+        
+        Aurora.Utils.Tween(frame, {BackgroundColor3 = targetColor}, 0.2)
+        Aurora.Utils.Tween(knob, {Position = targetPos}, 0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+    end
+    
+    frame.MouseButton1Click:Connect(function()
+        currentValue = not currentValue
+        updateVisuals()
+        toggle.Events.ValueChanged:Fire(currentValue)
+        self:PlaySound("Click")
+    end)
+    
+    toggle.Instance = frame
+    toggle.Knob = knob
+    
+    function toggle:SetValue(value)
+        currentValue = value
+        updateVisuals()
+        return self
+    end
+    
+    function toggle:GetValue()
+        return currentValue
+    end
+    
+    function toggle:UpdateTheme(palette)
+        self.Instance.BackgroundColor3 = self:GetValue() and palette.Primary or palette.Border
+        self.Knob.BackgroundColor3 = palette.Text
+        if self.Label then
+            self.Label.TextColor3 = palette.Text
+        end
+    end
+    
+    return toggle
+end
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- DROPDOWN COMPONENT
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function Aurora:CreateDropdown(config)
+    config = config or {}
+    local dropdown = Aurora.Component.new(self, "Dropdown", config)
+    
+    dropdown.Config = Aurora.Utils.Merge({
+        Size = UDim2.new(0, 200, 0, 40),
+        Options = {"Option 1", "Option 2", "Option 3"},
+        Selected = 1,
+        Placeholder = "Select...",
+        MaxHeight = 150,
+    }, dropdown.Config)
+    
+    local frame = Instance.new("TextButton")
+    frame.Name = "Dropdown_" .. dropdown.Id
+    frame.Size = dropdown.Config.Size
+    frame.Position = dropdown.Config.Position
+    frame.AnchorPoint = dropdown.Config.AnchorPoint
+    frame.BackgroundColor3 = self.Palette.Surface
+    frame.Text = ""
+    frame.AutoButtonColor = false
+    frame.ZIndex = dropdown.Config.ZIndex
+    frame.Parent = dropdown.Config.Parent
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 8)
+    corner.Parent = frame
+    
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = self.Palette.Border
+    stroke.Thickness = 1
+    stroke.Parent = frame
+    
+    -- Selected text
+    local selectedText = Instance.new("TextLabel")
+    selectedText.Name = "Selected"
+    selectedText.Size = UDim2.new(1, -40, 1, 0)
+    selectedText.Position = UDim2.new(0, 12, 0, 0)
+    selectedText.BackgroundTransparency = 1
+    selectedText.Font = Enum.Font.Gotham
+    selectedText.TextSize = 14
+    selectedText.TextColor3 = self.Palette.Text
+    selectedText.TextXAlignment = Enum.TextXAlignment.Left
+    selectedText.Text = dropdown.Config.Options[dropdown.Config.Selected] or dropdown.Config.Placeholder
+    selectedText.ZIndex = frame.ZIndex + 1
+    selectedText.Parent = frame
+    
+    -- Arrow icon
+    local arrow = Instance.new("ImageLabel")
+    arrow.Name = "Arrow"
+    arrow.Size = UDim2.new(0, 20, 0, 20)
+    arrow.Position = UDim2.new(1, -28, 0.5, -10)
+    arrow.BackgroundTransparency = 1
+    arrow.Image = "rbxassetid://6031091004" -- Down arrow
+    arrow.ImageColor3 = self.Palette.TextMuted
+    arrow.ZIndex = frame.ZIndex + 1
+    arrow.Parent = frame
+    
+    -- Options container (initially hidden)
+    local optionsFrame = Instance.new("Frame")
+    optionsFrame.Name = "Options"
+    optionsFrame.Size = UDim2.new(1, 0, 0, 0)
+    optionsFrame.Position = UDim2.new(0, 0, 1, 5)
+    optionsFrame.BackgroundColor3 = self.Palette.Surface
+    optionsFrame.BorderSizePixel = 0
+    optionsFrame.ZIndex = frame.ZIndex + 10
+    optionsFrame.Visible = false
+    optionsFrame.ClipsDescendants = true
+    optionsFrame.Parent = frame
+    
+    local optionsCorner = Instance.new("UICorner")
+    optionsCorner.CornerRadius = UDim.new(0, 8)
+    optionsCorner.Parent = optionsFrame
+    
+    local optionsStroke = Instance.new("UIStroke")
+    optionsStroke.Color = self.Palette.Border
+    optionsStroke.Thickness = 1
+    optionsStroke.Parent = optionsFrame
+    
+    local scrollFrame = Instance.new("ScrollingFrame")
+    scrollFrame.Name = "Scroll"
+    scrollFrame.Size = UDim2.new(1, -10, 1, -10)
+    scrollFrame.Position = UDim2.new(0, 5, 0, 5)
+    scrollFrame.BackgroundTransparency = 1
+    scrollFrame.BorderSizePixel = 0
+    scrollFrame.ScrollBarThickness = 4
+    scrollFrame.ScrollBarImageColor3 = self.Palette.Primary
+    scrollFrame.ZIndex = optionsFrame.ZIndex + 1
+    scrollFrame.Parent = optionsFrame
+    
+    local listLayout = Instance.new("UIListLayout")
+    listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    listLayout.Padding = UDim.new(0, 2)
+    listLayout.Parent = scrollFrame
+    
+    local open = false
+    
+    local function createOption(text, index)
+        local btn = Instance.new("TextButton")
+        btn.Name = "Option_" .. index
+        btn.Size = UDim2.new(1, 0, 0, 32)
+        btn.BackgroundTransparency = 1
+        btn.Text = text
+        btn.Font = Enum.Font.Gotham
+        btn.TextSize = 13
+        btn.TextColor3 = self.Palette.Text
+        btn.ZIndex = scrollFrame.ZIndex + 1
+        btn.Parent = scrollFrame
+        
+        btn.MouseEnter:Connect(function()
+            btn.BackgroundTransparency = 0.9
+            btn.BackgroundColor3 = self.Palette.Primary
+        end)
+        
+        btn.MouseLeave:Connect(function()
+            btn.BackgroundTransparency = 1
+        end)
+        
+        btn.MouseButton1Click:Connect(function()
+            selectedText.Text = text
+            dropdown.Config.Selected = index
+            dropdown.Events.ValueChanged:Fire(text, index)
+            
+            open = false
+            optionsFrame.Visible = false
+            arrow.Rotation = 0
+            self:PlaySound("Click")
+        end)
+        
+        return btn
+    end
+    
+    for i, opt in ipairs(dropdown.Config.Options) do
+        createOption(opt, i)
+    end
+    
+    local function updateOptionsSize()
+        local contentHeight = listLayout.AbsoluteContentSize.Y
+        local maxHeight = math.min(contentHeight + 10, dropdown.Config.MaxHeight)
+        optionsFrame.Size = UDim2.new(1, 0, 0, maxHeight)
+        scrollFrame.CanvasSize = UDim2.new(0, 0, 0, contentHeight)
+    end
+    
+    frame.MouseButton1Click:Connect(function()
+        open = not open
+        optionsFrame.Visible = open
+        
+        if open then
+            updateOptionsSize()
+            arrow.Rotation = 180
+            Aurora.Utils.Tween(optionsFrame, {BackgroundTransparency = 0}, 0.2)
+        else
+            arrow.Rotation = 0
+        end
+        
+        self:PlaySound("Click")
+    end)
+    
+    -- Close when clicking outside
+    UserInputService.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            if open and not frame:IsDescendantOf(LOCAL_PLAYER.PlayerGui) then return end
+            local pos = input.Position
+            local absPos = frame.AbsolutePosition
+            local absSize = frame.AbsoluteSize
+            
+            if pos.X < absPos.X or pos.X > absPos.X + absSize.X or
+               pos.Y < absPos.Y or pos.Y > absPos.Y + absSize.Y + optionsFrame.AbsoluteSize.Y then
+                open = false
+                optionsFrame.Visible = false
+                arrow.Rotation = 0
+            end
+        end
+    end)
+    
+    dropdown.Instance = frame
+    dropdown.SelectedText = selectedText
+    dropdown.OptionsFrame = optionsFrame
+    
+    function dropdown:AddOption(text)
+        table.insert(self.Config.Options, text)
+        createOption(text, #self.Config.Options)
+        return self
+    end
+    
+    function dropdown:RemoveOption(index)
+        table.remove(self.Config.Options, index)
+        -- Rebuild options
+        for _, child in ipairs(scrollFrame:GetChildren()) do
+            if child:IsA("TextButton") then child:Destroy() end
+        end
+        for i, opt in ipairs(self.Config.Options) do
+            createOption(opt, i)
+        end
+        return self
+    end
+    
+    function dropdown:SetSelected(index)
+        self.Config.Selected = index
+        self.SelectedText.Text = self.Config.Options[index]
+        return self
+    end
+    
+    function dropdown:UpdateTheme(palette)
+        self.Instance.BackgroundColor3 = palette.Surface
+        self.Instance.UIStroke.Color = palette.Border
+        self.SelectedText.TextColor3 = palette.Text
+        self.OptionsFrame.BackgroundColor3 = palette.Surface
+        self.OptionsFrame.UIStroke.Color = palette.Border
+    end
+    
+    return dropdown
+end
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- LOADING SPINNER COMPONENT
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function Aurora:CreateSpinner(config)
+    config = config or {}
+    local spinner = Aurora.Component.new(self, "Spinner", config)
+    
+    spinner.Config = Aurora.Utils.Merge({
+        Size = UDim2.new(0, 40, 0, 40),
+        Color = "Primary",
+        Speed = 2,
+        Thickness = 3,
+    }, spinner.Config)
+    
+    local frame = Instance.new("Frame")
+    frame.Name = "Spinner_" .. spinner.Id
+    frame.Size = spinner.Config.Size
+    frame.Position = spinner.Config.Position
+    frame.AnchorPoint = spinner.Config.AnchorPoint
+    frame.BackgroundTransparency = 1
+    frame.ZIndex = spinner.Config.ZIndex
+    frame.Parent = spinner.Config.Parent
+    
+    -- Create circular spinner using ImageLabel with custom image or build with arcs
+    local spinnerImg = Instance.new("ImageLabel")
+    spinnerImg.Name = "SpinnerImage"
+    spinnerImg.Size = UDim2.fromScale(1, 1)
+    spinnerImg.BackgroundTransparency = 1
+    spinnerImg.Image = "rbxassetid://6031094678" -- Loading spinner asset
+    spinnerImg.ImageColor3 = self.Palette[spinner.Config.Color]
+    spinnerImg.ZIndex = frame.ZIndex
+    spinnerImg.Parent = frame
+    
+    -- Animation connection
+    local rotation = 0
+    local connection = RunService.RenderStepped:Connect(function(dt)
+        rotation = rotation + (360 * spinner.Config.Speed * dt)
+        spinnerImg.Rotation = rotation
+    end)
+    
+    table.insert(self.Connections, connection)
+    
+    spinner.Instance = frame
+    spinner.Image = spinnerImg
+    spinner.Connection = connection
+    
+    function spinner:SetSpeed(speed)
+        self.Config.Speed = speed
+        return self
+    end
+    
+    function spinner:Stop()
+        if self.Connection then
+            self.Connection:Disconnect()
+            self.Connection = nil
+        end
+        self.Instance.Visible = false
+        return self
+    end
+    
+    function spinner:Start()
+        if not self.Connection then
+            self.Connection = RunService.RenderStepped:Connect(function(dt)
+                self.Image.Rotation = self.Image.Rotation + (360 * self.Config.Speed * dt)
+            end)
+        end
+        self.Instance.Visible = true
+        return self
+    end
+    
+    function spinner:UpdateTheme(palette)
+        self.Image.ImageColor3 = palette[self.Config.Color]
+    end
+    
+    return spinner
+end
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- NOTIFICATION/TOAST COMPONENT
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function Aurora:Notify(config)
+    config = config or {}
+    
+    config = Aurora.Utils.Merge({
+        Title = "Notification",
+        Message = "This is a notification message",
+        Duration = 3,
+        Type = "Info", -- Info, Success, Warning, Error
+        Position = "TopRight", -- TopRight, TopLeft, BottomRight, BottomLeft, Top, Bottom
+    }, config)
+    
+    -- Notification container if not exists
+    if not self.NotificationContainer then
+        self.NotificationContainer = Instance.new("Frame")
+        self.NotificationContainer.Name = "Notifications"
+        self.NotificationContainer.Size = UDim2.fromScale(1, 1)
+        self.NotificationContainer.BackgroundTransparency = 1
+        self.NotificationContainer.ZIndex = 100
+        self.NotificationContainer.Parent = self.ScreenGui
+    end
+    
+    local notif = Instance.new("Frame")
+    notif.Name = "Toast_" .. Aurora.Utils.GenerateId()
+    notif.Size = UDim2.new(0, 320, 0, 80)
+    notif.BackgroundColor3 = self.Palette.Surface
+    notif.BorderSizePixel = 0
+    notif.ZIndex = 101
+    notif.Parent = self.NotificationContainer
+    
+    -- Position based on config
+    local positions = {
+        TopRight = UDim2.new(1, -340, 0, 20),
+        TopLeft = UDim2.new(0, 20, 0, 20),
+        BottomRight = UDim2.new(1, -340, 1, -100),
+        BottomLeft = UDim2.new(0, 20, 1, -100),
+        Top = UDim2.new(0.5, -160, 0, 20),
+        Bottom = UDim2.new(0.5, -160, 1, -100),
+    }
+    
+    notif.Position = positions[config.Position] or positions.TopRight
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 12)
+    corner.Parent = notif
+    
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = self.Palette.Border
+    stroke.Thickness = 1
+    stroke.Parent = notif
+    
+    -- Type indicator
+    local typeColors = {
+        Info = self.Palette.Primary,
+        Success = self.Palette.Success,
+        Warning = self.Palette.Warning,
+        Error = self.Palette.Error,
+    }
+    
+    local indicator = Instance.new("Frame")
+    indicator.Name = "Indicator"
+    indicator.Size = UDim2.new(0, 4, 1, 0)
+    indicator.BackgroundColor3 = typeColors[config.Type] or self.Palette.Primary
+    indicator.BorderSizePixel = 0
+    indicator.ZIndex = notif.ZIndex + 1
+    indicator.Parent = notif
+    
+    local indCorner = Instance.new("UICorner")
+    indCorner.CornerRadius = UDim.new(0, 12)
+    indCorner.Parent = indicator
+    
+    -- Fix left corners only
+    local cover = Instance.new("Frame")
+    cover.Size = UDim2.new(0.5, 0, 1, 0)
+    cover.Position = UDim2.new(0.5, 0, 0, 0)
+    cover.BackgroundColor3 = indicator.BackgroundColor3
+    cover.BorderSizePixel = 0
+    cover.ZIndex = indicator.ZIndex
+    cover.Parent = indicator
+    
+    -- Icon
+    local icons = {
+        Info = "rbxassetid://6031365833",
+        Success = "rbxassetid://6031384839",
+        Warning = "rbxassetid://6031365831",
+        Error = "rbxassetid://6031365832",
+    }
+    
+    local icon = Instance.new("ImageLabel")
+    icon.Name = "Icon"
+    icon.Size = UDim2.new(0, 24, 0, 24)
+    icon.Position = UDim2.new(0, 20, 0, 15)
+    icon.BackgroundTransparency = 1
+    icon.Image = icons[config.Type] or icons.Info
+    icon.ImageColor3 = typeColors[config.Type]
+    icon.ZIndex = notif.ZIndex + 1
+    icon.Parent = notif
+    
+    -- Title
+    local title = Instance.new("TextLabel")
+    title.Name = "Title"
+    title.Size = UDim2.new(1, -70, 0, 20)
+    title.Position = UDim2.new(0, 55, 0, 12)
+    title.BackgroundTransparency = 1
+    title.Font = Enum.Font.GothamBold
+    title.TextSize = 14
+    title.TextColor3 = self.Palette.Text
+    title.TextXAlignment = Enum.TextXAlignment.Left
+    title.Text = config.Title
+    title.ZIndex = notif.ZIndex + 1
+    title.Parent = notif
+    
+    -- Message
+    local msg = Instance.new("TextLabel")
+    msg.Name = "Message"
+    msg.Size = UDim2.new(1, -70, 0, 40)
+    msg.Position = UDim2.new(0, 55, 0, 35)
+    msg.BackgroundTransparency = 1
+    msg.Font = Enum.Font.Gotham
+    msg.TextSize = 12
+    msg.TextColor3 = self.Palette.TextMuted
+    msg.TextXAlignment = Enum.TextXAlignment.Left
+    msg.TextYAlignment = Enum.TextYAlignment.Top
+    msg.TextWrapped = true
+    msg.Text = config.Message
+    msg.ZIndex = notif.ZIndex + 1
+    msg.Parent = notif
+    
+    -- Close button
+    local close = Instance.new("TextButton")
+    close.Name = "Close"
+    close.Size = UDim2.new(0, 20, 0, 20)
+    close.Position = UDim2.new(1, -28, 0, 10)
+    close.BackgroundTransparency = 1
+    close.Text = "×"
+    close.Font = Enum.Font.GothamBold
+    close.TextSize = 18
+    close.TextColor3 = self.Palette.TextMuted
+    close.ZIndex = notif.ZIndex + 2
+    close.Parent = notif
+    
+    -- Animations
+    notif.BackgroundTransparency = 1
+    for _, child in ipairs(notif:GetDescendants()) do
+        if child:IsA("GuiObject") and child ~= indicator then
+            child.TextTransparency = 1
+            if child:IsA("ImageLabel") then
+                child.ImageTransparency = 1
+            end
+        end
+    end
+    
+    -- Entrance animation
+    local targetPos = notif.Position
+    notif.Position = notif.Position + UDim2.new(0, 50, 0, 0)
+    
+    task.delay(0.05, function()
+        Aurora.Utils.Tween(notif, {Position = targetPos, BackgroundTransparency = 0}, 0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+        for _, child in ipairs(notif:GetDescendants()) do
+            if child:IsA("TextLabel") or child:IsA("TextButton") then
+                Aurora.Utils.Tween(child, {TextTransparency = 0}, 0.3)
+            elseif child:IsA("ImageLabel") then
+                Aurora.Utils.Tween(child, {ImageTransparency = 0}, 0.3)
+            end
+        end
+    end)
+    
+    -- Auto close
+    local closeConnection
+    local function closeNotification()
+        if closeConnection then closeConnection:Disconnect() end
+        
+        Aurora.Utils.Tween(notif, {Position = notif.Position + UDim2.new(0, 50, 0, 0), BackgroundTransparency = 1}, 0.3, nil, nil, function()
+            notif:Destroy()
+        end)
+        
+        for _, child in ipairs(notif:GetDescendants()) do
+            if child:IsA("TextLabel") or child:IsA("TextButton") then
+                Aurora.Utils.Tween(child, {TextTransparency = 1}, 0.2)
+            elseif child:IsA("ImageLabel") then
+                Aurora.Utils.Tween(child, {ImageTransparency = 1}, 0.2)
+            end
+        end
+    end
+    
+    closeConnection = close.MouseButton1Click:Connect(closeNotification)
+    
+    task.delay(config.Duration, closeNotification)
+    
+    return notif
+end
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- WINDOW/FRAME CONTAINER
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function Aurora:CreateWindow(config)
+    config = config or {}
+    local window = Aurora.Component.new(self, "Window", config)
+    
+    window.Config = Aurora.Utils.Merge({
+        Size = UDim2.new(0, 600, 0, 400),
+        Title = "Aurora Window",
+        Subtitle = "",
+        Icon = nil,
+        Draggable = true,
+        Closable = true,
+        Minimizable = false,
+        Radius = 12,
+        ShowTitleBar = true,
+    }, window.Config)
+    
+    -- Main frame
+    local frame = Instance.new("Frame")
+    frame.Name = "Window_" .. window.Id
+    frame.Size = window.Config.Size
+    frame.Position = window.Config.Position
+    frame.AnchorPoint = window.Config.AnchorPoint
+    frame.BackgroundColor3 = self.Palette.Background
+    frame.BorderSizePixel = 0
+    frame.ZIndex = window.Config.ZIndex
+    frame.Parent = window.Config.Parent
+    frame.ClipsDescendants = true
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, window.Config.Radius)
+    corner.Parent = frame
+    
+    -- Shadow
+    local shadow = Instance.new("ImageLabel")
+    shadow.Name = "Shadow"
+    shadow.AnchorPoint = Vector2.new(0.5, 0.5)
+    shadow.BackgroundTransparency = 1
+    shadow.Position = UDim2.fromScale(0.5, 0.52)
+    shadow.Size = UDim2.new(1, 50, 1, 50)
+    shadow.ZIndex = frame.ZIndex - 1
+    shadow.Image = "rbxassetid://131604521937804"
+    shadow.ImageColor3 = Color3.fromRGB(0, 0, 0)
+    shadow.ImageTransparency = 0.6
+    shadow.ScaleType = Enum.ScaleType.Slice
+    shadow.SliceCenter = Rect.new(50, 50, 50, 50)
+    shadow.Parent = frame
+    
+    -- Title bar
+    if window.Config.ShowTitleBar then
+        local titleBar = Instance.new("Frame")
+        titleBar.Name = "TitleBar"
+        titleBar.Size = UDim2.new(1, 0, 0, 50)
+        titleBar.BackgroundColor3 = Aurora.Utils.Color.Lighten(self.Palette.Background, 0.02)
+        titleBar.BorderSizePixel = 0
+        titleBar.ZIndex = frame.ZIndex + 10
+        titleBar.Parent = frame
+        
+        local titleCorner = Instance.new("UICorner")
+        titleCorner.CornerRadius = UDim.new(0, window.Config.Radius)
+        titleCorner.Parent = titleBar
+        
+        -- Fix bottom corners
+        local bottomCover = Instance.new("Frame")
+        bottomCover.Size = UDim2.new(1, 0, 0.5, 0)
+        bottomCover.Position = UDim2.new(0, 0, 0.5, 0)
+        bottomCover.BackgroundColor3 = titleBar.BackgroundColor3
+        bottomCover.BorderSizePixel = 0
+        bottomCover.ZIndex = titleBar.ZIndex
+        bottomCover.Parent = titleBar
+        
+        -- Icon
+        local iconOffset = 15
+        if window.Config.Icon then
+            local icon = Instance.new("ImageLabel")
+            icon.Name = "Icon"
+            icon.Size = UDim2.new(0, 24, 0, 24)
+            icon.Position = UDim2.new(0, 15, 0.5, -12)
+            icon.BackgroundTransparency = 1
+            icon.Image = window.Config.Icon
+            icon.ImageColor3 = self.Palette.Primary
+            icon.ZIndex = titleBar.ZIndex + 1
+            icon.Parent = titleBar
+            iconOffset = 50
+        end
+        
+        -- Title
+        local title = Instance.new("TextLabel")
+        title.Name = "Title"
+        title.Size = UDim2.new(0, 200, 0, 20)
+        title.Position = UDim2.new(0, iconOffset, 0, 8)
+        title.BackgroundTransparency = 1
+        title.Font = Enum.Font.GothamBold
+        title.TextSize = 16
+        title.TextColor3 = self.Palette.Text
+        title.TextXAlignment = Enum.TextXAlignment.Left
+        title.Text = window.Config.Title
+        title.ZIndex = titleBar.ZIndex + 1
+        title.Parent = titleBar
+        
+        -- Subtitle
+        if window.Config.Subtitle ~= "" then
+            local subtitle = Instance.new("TextLabel")
+            subtitle.Name = "Subtitle"
+            subtitle.Size = UDim2.new(0, 200, 0, 14)
+            subtitle.Position = UDim2.new(0, iconOffset, 0, 28)
+            subtitle.BackgroundTransparency = 1
+            subtitle.Font = Enum.Font.Gotham
+            subtitle.TextSize = 11
+            subtitle.TextColor3 = self.Palette.TextMuted
+            subtitle.TextXAlignment = Enum.TextXAlignment.Left
+            subtitle.Text = window.Config.Subtitle
+            subtitle.ZIndex = titleBar.ZIndex + 1
+            subtitle.Parent = titleBar
+        end
+        
+        -- Close button
+        if window.Config.Closable then
+            local closeBtn = Instance.new("TextButton")
+            closeBtn.Name = "Close"
+            closeBtn.Size = UDim2.new(0, 30, 0, 30)
+            closeBtn.Position = UDim2.new(1, -40, 0.5, -15)
+            closeBtn.BackgroundColor3 = self.Palette.Error
+            closeBtn.Text = ""
+            closeBtn.AutoButtonColor = false
+            closeBtn.ZIndex = titleBar.ZIndex + 1
+            
+            local closeCorner = Instance.new("UICorner")
+            closeCorner.CornerRadius = UDim.new(0, 6)
+            closeCorner.Parent = closeBtn
+            
+            local closeIcon = Instance.new("ImageLabel")
+            closeIcon.Size = UDim2.new(0, 14, 0, 14)
+            closeIcon.Position = UDim2.new(0.5, -7, 0.5, -7)
+            closeIcon.BackgroundTransparency = 1
+            closeIcon.Image = "rbxassetid://6031094678"
+            closeIcon.ImageColor3 = self.Palette.Text
+            closeIcon.ZIndex = closeBtn.ZIndex + 1
+            closeIcon.Parent = closeBtn
+            
+            closeBtn.Parent = titleBar
+            
+            closeBtn.MouseEnter:Connect(function()
+                Aurora.Utils.Tween(closeBtn, {BackgroundColor3 = Aurora.Utils.Color.Lighten(self.Palette.Error, 0.1)}, 0.2)
+            end)
+            
+            closeBtn.MouseLeave:Connect(function()
+                Aurora.Utils.Tween(closeBtn, {BackgroundColor3 = self.Palette.Error}, 0.2)
+            end)
+            
+            closeBtn.MouseButton1Click:Connect(function()
+                self:PlaySound("Click")
+                window:Destroy()
+            end)
+        end
+        
+        window.TitleBar = titleBar
+        window.TitleLabel = title
+        
+        -- Dragging logic
+        if window.Config.Draggable then
+            local dragging = false
+            local dragInput
+            local dragStart
+            local startPos
+            
+            titleBar.InputBegan:Connect(function(input)
+                if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                    dragging = true
+                    dragStart = input.Position
+                    startPos = frame.Position
+                end
+            end)
+            
+            titleBar.InputChanged:Connect(function(input)
+                if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+                    dragInput = input
+                end
+            end)
+            
+            UserInputService.InputChanged:Connect(function(input)
+                if input == dragInput and dragging then
+                    local delta = input.Position - dragStart
+                    frame.Position = UDim2.new(
+                        startPos.X.Scale,
+                        startPos.X.Offset + delta.X,
+                        startPos.Y.Scale,
+                        startPos.Y.Offset + delta.Y
+                    )
+                end
+            end)
+            
+            UserInputService.InputEnded:Connect(function(input)
+                if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                    dragging = false
+                end
+            end)
+        end
+    end
+    
+    -- Content area
+    local content = Instance.new("Frame")
+    content.Name = "Content"
+    content.Size = UDim2.new(1, -40, 1, window.Config.ShowTitleBar and -70 or -40)
+    content.Position = UDim2.new(0, 20, 0, window.Config.ShowTitleBar and 60 or 20)
+    content.BackgroundTransparency = 1
+    content.ZIndex = frame.ZIndex + 1
+    content.Parent = frame
+    
+    window.Instance = frame
+    window.Content = content
+    window.Shadow = shadow
+    
+    function window:SetTitle(text)
+        if self.TitleLabel then
+            self.TitleLabel.Text = text
+        end
+        return self
+    end
+    
+    function window:UpdateTheme(palette)
+        self.Instance.BackgroundColor3 = palette.Background
+        if self.TitleBar then
+            self.TitleBar.BackgroundColor3 = Aurora.Utils.Color.Lighten(palette.Background, 0.02)
+            self.TitleLabel.TextColor3 = palette.Text
+        end
+    end
+    
+    return window
+end
+
+-- ═════════════════════════════════════════════════════════════════════════════
+-- DEFAULT ADDONS
+-- ═════════════════════════════════════════════════════════════════════════════
+
+function Aurora:_loadDefaultAddons()
+    -- Mobile Optimizer Addon
+    self:RegisterAddon("MobileOptimizer", {
+        Version = "1.0.0",
+        Init = function(library)
+            if not Aurora.Utils.IsMobile() then return end
+            
+            -- Scale down UI for mobile
+            local scale = library.Config.Mobile.Scale
+            for _, component in ipairs(library.Components) do
+                if component.Instance then
+                    component.Instance.Size = UDim2.new(
+                        component.Config.Size.X.Scale,
+                        component.Config.Size.X.Offset * scale,
+                        component.Config.Size.Y.Scale,
+                        component.Config.Size.Y.Offset * scale
+                    )
+                end
+            end
+        end
+    })
+    
+    -- Animation Enhancer Addon
+    self:RegisterAddon("AnimationEnhancer", {
+        Version = "1.0.0",
+        Init = function(library)
+            -- Add spring physics to all components
+            library:AddHook("ComponentCreated", function(component)
+                if component.Type == "Button" then
+                    local originalSize = component.Config.Size
+                    component.Instance.MouseButton1Down:Connect(function()
+                        component.Instance:TweenSize(
+                            UDim2.new(originalSize.X.Scale, originalSize.X.Offset * 0.95, originalSize.Y.Scale, originalSize.Y.Offset * 0.95),
+                            Enum.EasingDirection.Out,
+                            Enum.EasingStyle.Quad,
+                            0.1,
+                            true
+                        )
+                    end)
+                    component.Instance.MouseButton1Up:Connect(function()
+                        component.Instance:TweenSize(originalSize, Enum.EasingDirection.Out, Enum.EasingStyle.Elastic, 0.3, true)
+                    end)
+                end
+            end)
+        end
+    })
+    
+    -- Auto Theme Addon (Time-based)
+    self:RegisterAddon("AutoTheme", {
+        Version = "1.0.0",
+        Config = {
+            DayTheme = "Ocean",
+            NightTheme = "Midnight",
+            SwitchHour = 18, -- 6 PM
+        },
+        Init = function(library)
+            -- Auto-switch theme based on time
+            local hour = tonumber(os.date("%H"))
+            if hour >= self.Config.SwitchHour or hour < 6 then
+                library:SetTheme(self.Config.NightTheme)
+            else
+                library:SetTheme(self.Config.DayTheme)
+            end
+        end
+    })
+end
+
+-- ═════════════════════════════════════════════════════════════════════════════
+-- CLEANUP
+-- ═════════════════════════════════════════════════════════════════════════════
+
+function Aurora:Destroy()
+    -- Cleanup all connections
+    for _, conn in ipairs(self.Connections) do
+        if conn then conn:Disconnect() end
+    end
+    
+    -- Cleanup all components
+    for _, comp in ipairs(self.Components) do
+        comp:Destroy()
+    end
+    
+    -- Disable all addons
+    for name, addon in pairs(self.AddonRegistry) do
+        if addon.Enabled then
+            self:DisableAddon(name)
+        end
+    end
+    
+    -- Destroy main GUI
+    if self.ScreenGui then
+        self.ScreenGui:Destroy()
+    end
+    
+    -- Clear tables
+    table.clear(self.Components)
+    table.clear(self.Connections)
+    table.clear(self.Hooks)
+end
+
+-- ═════════════════════════════════════════════════════════════════════════════
+-- RETURN LIBRARY
+-- ═════════════════════════════════════════════════════════════════════════════
+
+return Aurora
